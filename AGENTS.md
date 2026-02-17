@@ -137,6 +137,44 @@
 
 - Rebrand/migration issues or legacy config/service warnings: run `openclaw doctor` (see `docs/gateway/doctor.md`).
 
+## Model Configuration (Cost-Optimized Three-Tier System)
+
+**Current Configuration:**
+- **Primary (Default):** `openrouter/google/gemini-2.5-flash` - Fast, cheap, reliable for most tasks
+- **First Fallback:** `openrouter/deepseek/deepseek-v3.2-exp` - Smart and cheap, but can be unreliable
+- **Second Fallback:** `openrouter/anthropic/claude-opus-4.1` - Most capable, used sparingly when others fail
+
+**Rationale:**
+- Gemini 2.5 Flash handles ~80% of routine tasks at minimal cost
+- DeepSeek V3.2 provides smart reasoning when Gemini struggles, still cost-effective
+- Claude Opus 4.1 is the "break glass" option for complex/critical tasks only
+
+**Configuration Commands:**
+```bash
+# View current model setup
+openclaw config get agents.defaults.model
+
+# List available models
+openclaw models list
+
+# Change primary model
+openclaw models set <provider/model>
+
+# Add/remove fallbacks
+openclaw models fallbacks add <provider/model>
+openclaw models fallbacks remove <provider/model>
+openclaw models fallbacks list
+
+# Reset to this three-tier config
+openclaw models set openrouter/google/gemini-2.5-flash
+openclaw config set agents.defaults.model.fallbacks '["openrouter/deepseek/deepseek-v3.2-exp", "openrouter/anthropic/claude-opus-4.1"]' --json
+```
+
+**After Changes:** Restart the gateway:
+```bash
+pkill -9 -f openclaw-gateway || true; nohup openclaw gateway run --bind loopback --port 18789 --force > /tmp/openclaw-gateway.log 2>&1 &
+```
+
 ## Agent-Specific Notes
 
 - Vocabulary: "makeup" = "mac app".
